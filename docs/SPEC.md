@@ -15,6 +15,7 @@ hardware QWERTY keyboard, ARM64).
 | Emulator core | SameBoy (MIT), embedded via JNI. |
 | Fonts | GB Studio-format PNG font sheets (mono + variable width) as primary import format; own small VWF runtime. |
 | Git | JGit + GitHub OAuth device flow. |
+| UI | Custom pixel-art design system on Compose Foundation, no stock Material look. See [UI.md](UI.md). |
 
 ## 1. Toolchain on device
 
