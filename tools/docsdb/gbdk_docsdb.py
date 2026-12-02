@@ -49,8 +49,11 @@ ATTRIBUTE_RE = re.compile(
 DOXYGEN_PREDEFINED = [
     "__PORT_sm83",
     "__TARGET_gb",
+    "NINTENDO",
     "__SDCC",
     "__sfr=unsigned char",
+    "__REG=volatile uint8_t",
+    "__BYTE_REG=volatile uint8_t",
     "__at(x)=",
     "AT(x)=",
     "PRESERVES_REGS(...)=",
@@ -123,6 +126,8 @@ def run_doxygen(doxygen: str, include_dir: Path, inputs: list[Path],
         "QUIET = YES",
         "WARNINGS = NO",
         "WARN_IF_UNDOCUMENTED = NO",
+        # Unresolved \\ref to GBDK manual pages is expected; keep stderr clean.
+        f"WARN_LOGFILE = {quote(xml_out.parent / 'doxygen-warnings.log')}",
     ]) + "\n"
     with tempfile.NamedTemporaryFile("w", suffix=".doxyfile",
                                      delete=False) as fh:
@@ -341,6 +346,13 @@ def _split_first_sentence(text: str) -> tuple[str, str]:
     para, sep, tail = text.partition("\n\n")
     if not para or para.startswith(("```", "- ", "|", "#", "1. ")):
         return "", text
+    # A title line without punctuation followed by a capitalised line:
+    #   "Metasprite sub-item structure\nMetasprites are built from ..."
+    first_line, nl, other_lines = para.partition("\n")
+    if nl and not re.search(r"[.!?:;,]$", first_line.strip()) \
+            and other_lines.lstrip()[:1].isupper():
+        rest = other_lines.strip() + ("\n\n" + tail if tail else "")
+        return first_line.strip(), rest.strip()
     pos = 0
     while True:
         m = re.compile(r"[.!?](?=\s|$)").search(para, pos)
@@ -541,6 +553,9 @@ def build_compound_symbol(cd: ET.Element, include_root: str) -> list[dict]:
         f = build_symbol(md, include_root)
         if f is None:
             continue
+        # GBDK often documents struct fields with @param on the struct.
+        if not f.get("brief") and d.params.get(f["name"]):
+            f["brief"] = d.params[f["name"]]
         fields.append({"name": f["name"], "type": f.get("type", ""),
                        "brief": f.get("brief", "")})
         f["kind"] = "field"

@@ -109,6 +109,22 @@ class DocsDbTest(unittest.TestCase):
         self.assertEqual(self.sym("__GBDK_VERSION")["brief"],
                          "GBDK version as an integer, e.g. 430 for 4.3.0.")
 
+    def test_title_line_brief(self):
+        s = self.sym("OAM_item_t", "struct")
+        self.assertEqual(s["brief"], "Sprite attribute entry")
+        self.assertEqual(s["details"],
+                         "Used to fill the shadow OAM. Fields follow the "
+                         "hardware layout.")
+        self.assertEqual([f["name"] for f in s["fields"]],
+                         ["y", "x", "tile", "prop"])
+        self.assertEqual([f["brief"] for f in s["fields"]],
+                         ["Y position", "X position", "", ""])
+
+    def test_hardware_register_type(self):
+        s = self.sym("LCDC_REG", "variable")
+        self.assertEqual(s["type"], "volatile uint8_t")
+        self.assertEqual(s["brief"], "LCD control register")
+
     def test_struct_fields(self):
         s = self.sym("metasprite_t", "struct")
         self.assertEqual([f["name"] for f in s["fields"]],

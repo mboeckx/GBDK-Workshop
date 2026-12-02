@@ -66,6 +66,23 @@ inline void move_sprite(uint8_t nb, uint8_t x, uint8_t y) {
 */
 void banked_print(const char *msg) BANKED;
 
+#define __REG extern volatile SFR
+
+/** LCD control register */
+__REG LCDC_REG;
+
+/** Sprite attribute entry
+    @param y    Y position
+    @param x    X position
+
+    Used to fill the shadow OAM. Fields follow the hardware layout.
+*/
+typedef struct OAM_item_t {
+    uint8_t y, x;
+    uint8_t tile;
+    uint8_t prop;
+} OAM_item_t;
+
 /** Current ROM bank selected in the 0x4000-0x7FFF window. */
 extern volatile uint8_t _current_bank;
 
