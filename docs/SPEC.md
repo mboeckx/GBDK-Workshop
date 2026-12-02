@@ -13,7 +13,7 @@ hardware QWERTY keyboard, ARM64).
 | Code editor | [Sora Editor](https://github.com/Rosemoe/sora-editor) (TextMate grammars, hardware-keyboard friendly). |
 | Music / SFX driver | hUGEDriver (GBDK build). Song format compatible with hUGETracker `.uge`. |
 | Emulator core | SameBoy (MIT), embedded via JNI. |
-| Fonts | User-supplied fonts (to be added under `assets/fonts/`). VWF runtime library: TBD. |
+| Fonts | GB Studio-format PNG font sheets (mono + variable width) as primary import format; own small VWF runtime. |
 | Git | JGit + GitHub OAuth device flow. |
 
 ## 1. Toolchain on device
@@ -103,11 +103,28 @@ hardware QWERTY keyboard, ARM64).
 
 ## 7. Font importer
 
-- Inputs: user fonts (see `assets/fonts/` once added) — BDF, PNG glyph sheet,
-  or TTF rasterized at a fixed pixel size (FreeType).
-- Steps: rasterize → threshold/quantize to 1bpp or 2bpp → per-glyph width
-  table → charmap → C output in the format required by the chosen VWF library.
-- Preview: rendered text sample at GB resolution.
+- **Primary input: GB Studio font sheets** (the format of the reference font
+  packs the user owns):
+  - PNG, 128×112 = 16×14 grid of 8×8 cells, characters 32–255 in order
+    (cell index = char − 32).
+  - Monospace sheets: 2 colours (ink + background); every glyph is 8 px wide.
+  - Variable-width sheets: magenta `#FF00FF` fills the unused columns on the
+    right of each cell; glyph width = number of columns left of the magenta.
+  - "Light" and "Dark" variants only swap ink/background; the importer detects
+    the ink colour (or lets the user flip it).
+- Secondary inputs: BDF, arbitrary PNG glyph sheets with a configurable grid,
+  TTF pixel fonts rasterized at their native size (FreeType).
+- Pipeline: parse sheet → 1bpp glyph bitmaps → per-glyph width table → optional
+  subset (only characters used / chosen ranges, to save ROM) → charmap →
+  C output (glyph data, widths, charmap) placed in a chosen bank.
+- Runtime: a small VWF renderer shipped with the app as a project library
+  (renders strings into a tile buffer and uploads changed tiles), so generated
+  fonts work without third-party dependencies. Format compatibility with an
+  existing GBDK VWF library is optional.
+- Preview: rendered text sample at GB resolution with DMG/CGB palettes.
+- Font files themselves are **not** committed to this repository: the
+  reference packs have no stated redistribution licence. Use them as local test
+  inputs only.
 
 ## 8. Version control
 

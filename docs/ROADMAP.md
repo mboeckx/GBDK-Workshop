@@ -47,6 +47,7 @@ existing GBDK-2020 projects.
 
 ## Open questions
 
-- VWF runtime library and its data format.
+- Final data layout of the in-house VWF runtime (1bpp glyphs + width table is
+  the baseline).
 - SFX runtime format alongside hUGEDriver.
 - Which GBDK-2020 version(s) to bundle.
