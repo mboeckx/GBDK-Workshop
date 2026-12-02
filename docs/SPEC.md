@@ -57,6 +57,7 @@ hardware QWERTY keyboard, ARM64).
 - **GBDK docs DB**: generated at app build time by running Doxygen (XML output)
   over the GBDK headers → JSON with signature, parameters (name/type/description),
   return type, brief, full description, related examples.
+  Implemented in [`tools/docsdb`](../tools/docsdb/README.md).
 - **Project index**: tree-sitter-c incremental parse of project sources/headers,
   including doc comments; also indexes generated asset headers.
 - Completion popup: name, signature, parameter types, brief.
