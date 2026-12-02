@@ -17,7 +17,8 @@ feature work. Each phase ends with something usable on the Titan 2.
 
 ## Phase 1 — Write, build, run (MVP core)
 
-Project creation from templates, file tree, Sora Editor with syntax
+Start with the design system and a component gallery reviewed on the Titan 2
+(see [UI.md](UI.md)). Then: Project creation from templates, file tree, Sora Editor with syntax
 highlighting, GBDK docs DB, completion + signature help + long-press docs,
 snippets, build with clickable errors, run in emulator.
 

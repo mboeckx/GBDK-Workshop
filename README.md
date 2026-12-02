@@ -10,5 +10,6 @@ font tools, and built-in Git.
 
 - [Specification](docs/SPEC.md)
 - [Roadmap](docs/ROADMAP.md)
+- [UI direction](docs/UI.md)
 
 Status: planning.
