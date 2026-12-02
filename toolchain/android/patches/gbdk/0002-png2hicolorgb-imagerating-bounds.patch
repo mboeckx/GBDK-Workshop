@@ -1,0 +1,16 @@
+diff -ru a/gbdk-support/png2hicolorgb/src/hicolor/hicolour.c b/gbdk-support/png2hicolorgb/src/hicolor/hicolour.c
+--- a/gbdk-support/png2hicolorgb/src/hicolor/hicolour.c	2026-12-02 01:49:27.546608281 +0000
++++ b/gbdk-support/png2hicolorgb/src/hicolor/hicolour.c	2026-12-02 01:49:35.789437196 +0000
+@@ -839,6 +839,12 @@
+ 
+     for(y=StartY;y<(StartY+Height);y++)
+     {
++        // Rows outside the image are never rendered (ConvertRegions() skips
++        // them too). Reading them made (image_y_max - y) negative and read
++        // before the start of the buffer, so the rating depended on whatever
++        // the linker placed there (output changed with link order / platform).
++        if ((y < (int)image_y_min) || (y > (int)image_y_max)) continue;
++
+         for(x=StartX;x<(StartX+Width);x++)
+         {
+             scradd=(image_y_max-y)*(160*3)+x*3;

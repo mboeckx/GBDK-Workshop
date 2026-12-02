@@ -43,6 +43,12 @@ export PATH="$WRAP/path:$PATH"
 # Build in a copy so the source tree stays clean.
 rm -rf "$BUILD/src"
 cp -a "$SRC" "$BUILD/src"
+# Android/portability patches (see patches/gbdk/*.patch headers).
+PATCH_DIR=$(dirname "$(realpath "$0")")/patches/gbdk
+for p in $(ls -v "$PATCH_DIR"/*.patch 2>/dev/null); do
+    echo "patch: $(basename "$p")"
+    patch -p1 -f -s -d "$BUILD/src" < "$p"
+done
 mkdir -p "$OUT/bin"
 for t in $TOOLS; do
     echo "== $t"

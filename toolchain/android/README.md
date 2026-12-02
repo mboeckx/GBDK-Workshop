@@ -42,6 +42,27 @@ Build host requirements (Ubuntu): `bison flex texinfo libboost-dev make patch`.
 - GBDK's Makefiles are driven with a `TOOLSPREFIX` that points at wrappers
   around the NDK's clang with `-static`; `strip` on `PATH` is the NDK's.
 
+### Patches to GBDK tools (`patches/gbdk/`)
+
+Found while comparing Android builds against the official release. Both are
+host-portability bugs in upstream GBDK, worth reporting there.
+
+- `0001-bankpack-stable-sort.patch`: `bankpack` sorts areas (and link order)
+  with `qsort()` and a comparator that returns "equal" for same bank + same
+  size. Equal elements are ordered differently by different C libraries
+  (glibc usually keeps input order; bionic and msvcrt don't), so autobanked
+  data landed in different banks per host OS. Replaced by a stable insertion
+  sort, which reproduces glibc's order on every host.
+- `0002-png2hicolorgb-imagerating-bounds.patch`: `ImageRating()` scores whole
+  tile rows and reads rows below the image when its height is not a multiple
+  of the region size. `(image_y_max - y)` goes negative and it reads before the
+  buffer, into whatever global the linker placed there (AddressSanitizer:
+  global-buffer-overflow at `hicolour.c:845`). Output changed with link
+  order and platform. Those rows are now skipped, as `ConvertRegions()`
+  already does. With this fix the output is identical on x86-64 and Android
+  regardless of link order, but it can differ from the official 4.6.0 build,
+  which reads garbage there.
+
 Harmless log noise: SDCC's trimmed GCC (`support/cpp`) probes for aarch64
 host `.def` files that it does not ship. The resulting `sdcpp`/`cc1` work.
 

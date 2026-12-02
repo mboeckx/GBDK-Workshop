@@ -1,0 +1,63 @@
+diff -ru a/gbdk-support/bankpack/common.h b/gbdk-support/bankpack/common.h
+--- a/gbdk-support/bankpack/common.h	2026-11-29 21:27:21.000000000 +0000
++++ b/gbdk-support/bankpack/common.h	2026-12-02 01:38:15.642464614 +0000
+@@ -6,6 +6,35 @@
+ #define QSORT_A_SAME   0
+ #define QSORT_A_AFTER  1
+ 
++#include <stdlib.h>
++#include <string.h>
++
++// Stable replacement for qsort(): elements that compare equal keep their
++// input order. qsort() stability differs between C libraries (glibc usually
++// keeps equal elements in order, bionic and msvcrt do not), which changed autobank
++// assignment and therefore ROM output between host platforms.
++// Insertion sort: area/file counts are small.
++static inline void stable_sort(void * base, size_t count, size_t size,
++                               int (*compar)(const void *, const void *)) {
++    unsigned char * arr = (unsigned char *)base;
++    unsigned char * tmp;
++    size_t i, j;
++
++    if (count < 2) return;
++    tmp = (unsigned char *)malloc(size);
++    if (!tmp) { qsort(base, count, size, compar); return; }
++    for (i = 1; i < count; i++) {
++        memcpy(tmp, arr + i * size, size);
++        j = i;
++        while ((j > 0) && (compar(arr + (j - 1) * size, tmp) > 0)) {
++            memcpy(arr + j * size, arr + (j - 1) * size, size);
++            j--;
++        }
++        memcpy(arr + j * size, tmp, size);
++    }
++    free(tmp);
++}
++
+ enum {
+     MBC_TYPE_NONE = 0,
+     MBC_TYPE_MBC1 = 1,
+diff -ru a/gbdk-support/bankpack/files.c b/gbdk-support/bankpack/files.c
+--- a/gbdk-support/bankpack/files.c	2026-11-29 21:27:21.000000000 +0000
++++ b/gbdk-support/bankpack/files.c	2026-12-02 01:38:15.642784874 +0000
+@@ -113,7 +113,7 @@
+         }
+ 
+         // Sort the new list by linkerfile order
+-        qsort (p_filelist_order, count, sizeof(file_order_t), linkerfile_order_compare);
++        stable_sort (p_filelist_order, count, sizeof(file_order_t), linkerfile_order_compare);
+     } else {
+         printf("BankPack: ERROR: failed to allocate memory for sorting linkerfile output\n");
+         exit(EXIT_FAILURE);
+diff -ru a/gbdk-support/bankpack/obj_data.c b/gbdk-support/bankpack/obj_data.c
+--- a/gbdk-support/bankpack/obj_data.c	2026-11-29 21:27:21.000000000 +0000
++++ b/gbdk-support/bankpack/obj_data.c	2026-12-02 01:38:15.642676989 +0000
+@@ -388,7 +388,7 @@
+ 
+ static void areas_sort(void) {
+     // Sort banks by name
+-    qsort (arealist.p_array, arealist.count, sizeof(area_item), area_item_compare);
++    stable_sort (arealist.p_array, arealist.count, sizeof(area_item), area_item_compare);
+ }
+ 
+ 
