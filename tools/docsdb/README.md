@@ -105,6 +105,6 @@ Optional fields by kind:
   as plain text; Doxygen's warnings about them go to a log file, not stderr.
 - The one-line summary is the first sentence of the description, ignoring
   common abbreviations ("e.g.", "i.e.", …), or a title line without
-punctuation (GBDK style). An explicit `@brief` wins.
+  punctuation (GBDK style). An explicit `@brief` wins.
 - Project-local symbols are not covered here. The app indexes those itself
   with tree-sitter (see `docs/SPEC.md` §3).
